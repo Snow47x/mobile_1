@@ -1,1 +1,1 @@
-String API_ENDPOINT = "http://192.168.83.197:3000";
+String API_ENDPOINT = "http://192.168.1.7:3000";

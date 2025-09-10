@@ -25,75 +25,83 @@ class _PorfilePageState extends State<PorfilePage> {
     loadData = loadDataAsync();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('ข้อมูลส่วนตัว'),
-        actions: [
-          PopupMenuButton<String>(
-            onSelected: (value) {
-              log(value);
-              showDialog(
-                context: context,
-                builder: (context) => SimpleDialog(
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.all(16.0),
-                      child: Text(
-                        'ยืนยันการยกเลิกสมาชิก?',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
+  // โค้ดที่แก้ไขแล้ว
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+    appBar: AppBar(
+      title: const Text('ข้อมูลส่วนตัว'),
+      actions: [
+        PopupMenuButton<String>(
+          onSelected: (value) {
+            log(value);
+            showDialog(
+              context: context,
+              builder: (context) => SimpleDialog(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: Text(
+                      'ยืนยันการยกเลิกสมาชิก?',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                          },
-                          child: const Text('ปิด'),
-                        ),
-                        FilledButton(
-                          onPressed: delete,
-                          child: const Text('ยืนยัน'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              );
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem<String>(
-                value: 'delete',
-                child: Text('ยกเลิกสมาชิก'),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        child: const Text('ปิด'),
+                      ),
+                      FilledButton(
+                        onPressed: delete,
+                        child: const Text('ยืนยัน'),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
-        ],
-      ),
-      body: FutureBuilder(
-        future: loadData,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
+            );
+          },
+          itemBuilder: (context) => [
+            const PopupMenuItem<String>(
+              value: 'delete',
+              child: Text('ยกเลิกสมาชิก'),
+            ),
+          ],
+        ),
+      ],
+    ),
+    body: FutureBuilder(
+      future: loadData,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-          return Padding(
+        return SingleChildScrollView(
+          child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Center(
-                  child: Image.network(
-                    customerLoginPostResponse.image,
-                    width: 200,
-                    height: 200,
-                  ),
+                  child: customerLoginPostResponse.image.isNotEmpty
+                      ? Image.network(
+                          customerLoginPostResponse.image,
+                          width: 200,
+                          height: 200,
+                        )
+                      : Image.asset(
+                          'assets/images/4yqbtb.jpg',
+                          width: 200,
+                          height: 200,
+                        ),
                 ),
                 const SizedBox(height: 16),
                 Text("ชื่อ-นามสกุล", style: TextStyle(fontSize: 20)),
@@ -141,11 +149,12 @@ class _PorfilePageState extends State<PorfilePage> {
                 FilledButton(onPressed: update, child: Text("แก้ไขข้อมูล")),
               ],
             ),
-          );
-        },
-      ),
-    );
-  }
+          ),
+        );
+      },
+    ),
+  );
+}
 
   Future<void> update() async {
     var config = await Configuration.getConfig();
